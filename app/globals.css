@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+/*
+ * FlatWhiteHunt — Anti-Bland design tokens
+ * Warm amber on deep indigo. Win-3.1/Mac-Classic chrome. PostHog DNA.
+ * Colours are TRUE in light mode. Dark mode is the default; this is a
+ * desk-after-midnight app, not a banking dashboard.
+ */
+
+:root {
+  --deep-indigo: #16132A;
+  --deep-indigo-2: #1F1A3A;
+  --warm-amber: #FFB347;
+  --warm-amber-2: #F5A623;
+  --coral: #FF6B6B;
+  --sky: #56CCF2;
+  --mint: #7DDBA1;
+  --cream: #FFF8E7;
+  --window-grey: #D4CFC4;
+  --warm-grey: #E8E4DC;
+  --border-dark: #8A8478;
+  --border-light: #FFFFFF;
+  --ink: #1A1A1A;
+  --shadow: rgba(0, 0, 0, 0.5);
+
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui;
+  --font-mono: var(--font-space-mono), ui-monospace, monospace;
+}
+
+@theme inline {
+  --color-deep-indigo: var(--deep-indigo);
+  --color-deep-indigo-2: var(--deep-indigo-2);
+  --color-warm-amber: var(--warm-amber);
+  --color-warm-amber-2: var(--warm-amber-2);
+  --color-coral: var(--coral);
+  --color-sky: var(--sky);
+  --color-mint: var(--mint);
+  --color-cream: var(--cream);
+  --color-window-grey: var(--window-grey);
+  --color-warm-grey: var(--warm-grey);
+  --color-border-dark: var(--border-dark);
+  --color-ink: var(--ink);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --shadow-chrome: 4px 4px 0 var(--shadow);
+  --shadow-chrome-lg: 8px 8px 0 var(--shadow);
+  --shadow-press: 2px 2px 0 var(--shadow);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  background: var(--deep-indigo);
+  color: var(--cream);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  cursor: default;
+}
+
+::selection {
+  background: var(--warm-amber);
+  color: var(--deep-indigo);
+}
+
+/* Win-3.1 chrome bevel — used everywhere */
+.chrome-bevel {
+  border-style: solid;
+  border-width: 3px;
+  border-top-color: var(--border-light);
+  border-left-color: var(--border-light);
+  border-right-color: var(--border-dark);
+  border-bottom-color: var(--border-dark);
+}
+.chrome-bevel-inset {
+  border-top-color: var(--border-dark);
+  border-left-color: var(--border-dark);
+  border-right-color: var(--border-light);
+  border-bottom-color: var(--border-light);
+}
+
+/* CRT scanline overlay — opt-in via .crt class on a wrapper */
+.crt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.02) 0,
+    rgba(255, 255, 255, 0.02) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: overlay;
+}
+
+/* Hand-drawn underline (used on hero highlights) */
+.scribble {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'><path d='M2 5 Q 30 2 60 5 T 118 4' stroke='%23FFB347' stroke-width='2.5' fill='none' stroke-linecap='round'/></svg>");
+  background-repeat: no-repeat;
+  background-size: 100% 6px;
+  background-position: 0 100%;
+  padding-bottom: 4px;
+}
+
+/* Sticky-note rotation utility */
+.sticky-note {
+  background: var(--warm-amber);
+  color: var(--ink);
+  box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.4);
+  transform: rotate(-1.5deg);
+}
+.sticky-note--coral { background: var(--coral); color: var(--cream); }
+.sticky-note--sky { background: var(--sky); color: var(--ink); }
+.sticky-note--mint { background: var(--mint); color: var(--ink); }
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
