@@ -34,7 +34,7 @@ export default async function MarketingHome() {
       <main className="mx-auto mt-10 grid max-w-6xl gap-8 md:grid-cols-[1.4fr_1fr]">
         <Window
           icon="📁"
-          title="README.txt — What is this?"
+          title="README.txt: What is this?"
           status="C:\WHATISTHIS> Tinder for couples to find a London flat."
         >
           <div className="space-y-4 font-sans text-[15px] leading-relaxed">
@@ -58,7 +58,7 @@ export default async function MarketingHome() {
             </ul>
             <div className="flex flex-wrap items-center gap-3 pt-4">
               <Link href="/auth/login">
-                <Button variant="amber" size="lg">▸ Sign up — free (it has to be, we&rsquo;re broke)</Button>
+                <Button variant="amber" size="lg">▸ Sign up: free (it has to be, we&rsquo;re broke)</Button>
               </Link>
               <Link href="/legacy/index.html" prefetch={false}>
                 <Button variant="default" size="lg">View v1 (the static one)</Button>
@@ -71,7 +71,7 @@ export default async function MarketingHome() {
         </Window>
 
         <div className="space-y-4">
-          <Window icon="🐦" title="Pidgey — your hunting companion" variant="amber">
+          <Window icon="🐦" title="Pidgey: your hunting companion" variant="amber">
             <div className="flex items-center gap-4">
               <Mascot size={96} />
               <div className="font-mono text-[13px] text-ink leading-snug">
@@ -88,7 +88,7 @@ export default async function MarketingHome() {
           <Sticker variant="sky" rotate={-3}>
             <span className="font-bold">Tech that&rsquo;s under the hood:</span>
             <br />
-            Next.js 16 · Supabase · Mapbox · Apify · Inngest · TravelTime API · PostHog
+            Next.js 16 · Supabase · Mapbox · Apify
           </Sticker>
         </div>
       </main>

@@ -17,7 +17,7 @@ export default function PrivacyPage() {
             </ul>
             <p className="font-display text-[20px] font-bold pt-2">What we don&rsquo;t store</p>
             <ul className="list-disc list-inside space-y-1.5 pl-2">
-              <li>Passwords (we don&rsquo;t use them — magic link only)</li>
+              <li>Passwords (we don&rsquo;t use them, magic link only)</li>
               <li>Payment info (we don&rsquo;t take payments)</li>
               <li>Your address book, contacts, calendar</li>
               <li>Anything else we don&rsquo;t need</li>
@@ -29,9 +29,11 @@ export default function PrivacyPage() {
             </p>
             <p className="font-display text-[20px] font-bold pt-2">Analytics</p>
             <p>
-              We use PostHog for product analytics and Session Replay (so we can see when the swipe gesture
-              feels broken). PostHog runs on EU infrastructure. You can opt out at any time —{" "}
-              <a className="text-coral underline" href="mailto:hugo@flatwhitehunt.com">email us</a> and we&rsquo;ll wipe you.
+              We don&rsquo;t run any analytics yet: nothing about how you use the app is tracked today. The
+              plan is PostHog (product analytics and Session Replay, on EU infrastructure) so we can see when
+              the swipe gesture feels broken. Before we switch it on, we&rsquo;ll update this page and give you
+              a way to opt out. Questions now?{" "}
+              <a className="text-coral underline" href="mailto:hugo@flatwhitehunt.com">Email us</a>.
             </p>
             <p className="font-mono text-[12px] text-ink/60 pt-3">
               UK GDPR controller: Hugo Inglis. UK rep TBD. This page is hand-written, not lawyered. If something

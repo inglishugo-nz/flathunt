@@ -33,7 +33,7 @@ export default function AboutPage() {
             </p>
             <p className="font-mono text-[13px] text-ink/70">
               Tech: Next.js 16 · Supabase (auth · DB · Realtime) · Mapbox · TravelTime API · Apify (scrapers) ·
-              PostHog (analytics + Session Replay) · Sentry · Vercel.
+              Vercel. Planned, not yet wired: PostHog (analytics + Session Replay) and Sentry.
             </p>
           </div>
         </Window>
