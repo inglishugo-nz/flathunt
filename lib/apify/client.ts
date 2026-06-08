@@ -1,7 +1,7 @@
 /**
  * Thin Apify REST wrapper. We use it for two things:
  *  - "single-shot" runs (manual URL import in phase 3)
- *  - cron-fanned scheduled runs (phase 5+6, via Inngest)
+ *  - cron-fanned scheduled runs (via Vercel Cron: see vercel.json + app/api/cron/scrape)
  *
  * https://docs.apify.com/api/v2
  */

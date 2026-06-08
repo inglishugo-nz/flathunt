@@ -67,7 +67,7 @@ export default async function DeckPage() {
             </p>
             <ol className="font-sans text-[14px] list-decimal list-inside space-y-1.5 pl-1">
               <li>Paste a Rightmove/Zoopla/OpenRent URL above to import a single flat right now (Phase 3 demo path).</li>
-              <li>Wait for the cron scrapers to run — Phase 5+6 once <code className="bg-warm-amber/30 px-1 font-mono">APIFY_TOKEN</code> + Inngest are wired.</li>
+              <li>Wait for the daily cron scraper to run. Live scrapers need <code className="bg-warm-amber/30 px-1 font-mono">APIFY_TOKEN</code> plus an Apify actor and webhook configured (see DEPLOY.md).</li>
             </ol>
             <Sticker variant="amber" rotate={-1} className="max-w-[420px]">
               No flats in your deck = you&rsquo;ve either swiped them all or scrapers haven&rsquo;t run yet. Both are temporary.

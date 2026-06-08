@@ -75,7 +75,7 @@ It's open source. We can self-host it eventually if we want, but for now we use 
 
 We use **Postgres**, the most well-respected open-source database in the world. It's been around since 1986. Banks run on it. NASA runs on it. The thing is genuinely battle-tested.
 
-In our database, we have ~11 tables. Each table is one type of thing:
+In our database, we have 12 tables. Each table is one type of thing:
 
 | Table | What it stores |
 |---|---|
@@ -86,6 +86,7 @@ In our database, we have ~11 tables. Each table is one type of thing:
 | `criteria` | One row per couple — your bedrooms / max rent / etc. |
 | `listings` | One row per flat we know about (deduplicated across platforms) |
 | `listing_sources` | One row per "this flat appeared on Rightmove URL X" |
+| `listing_pin_times` | Cached travel time from a listing to one of your pins (for the commute filter, next phase) |
 | `swipes` | One row every time you swipe |
 | `matches` | One row when both of you swiped right on the same flat |
 | `match_notes` | One row per note you write inside a match room |

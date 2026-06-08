@@ -20,6 +20,33 @@ Built because two flat hunters in north London couldn't agree on a postcode, and
 
 ---
 
+## Status: what's actually built
+
+Honest snapshot for anyone picking this up. Verified against the code on this branch (`production-rebuild`), not aspirational.
+
+**Live and working** (verified end to end):
+- Magic-link auth (Supabase) plus protected `/desk` routes
+- Couple pairing: create, invite code, join, with a live "partner joined" toast
+- Pin-dropping on the Mapbox map (label, mode, max-minutes per pin)
+- Manual listing import: paste a Rightmove / Zoopla / OpenRent URL, single-shot Apify run, normalise, dedup, upsert
+- Swipe deck and `recordSwipe`
+- The match trigger: a mutual right-swipe creates a match in Postgres
+- Match room: shared notes (live), status (`new` through `dead`), source links
+- Realtime: the match modal fires on both clients
+- Scrape pipeline: Vercel Cron to `/api/cron/scrape` to Apify actors to `/api/apify/webhook`, then normalise / dedup / upsert (needs `APIFY_TOKEN`, actors, and webhooks configured before it pulls anything)
+
+**Built but dormant** (code exists, not wired into any flow yet):
+- TravelTime client (`lib/traveltime/client.ts`): written, imported nowhere. Filtering the deck by commute is the next phase. The `listing_pin_times` cache table exists ready for it.
+
+**Planned, not wired** (named in docs or copy, but no working code, so don't be misled):
+- **Inngest**: superseded by Vercel Cron. Not a dependency, zero code. Ignore any reference to it.
+- **PostHog**: `posthog-js` is installed but `posthog.init()` is never called, so it captures nothing yet.
+- **Sentry**: not a dependency (`@sentry/nextjs` is not installed); only named on the About page as an intention.
+
+New here? Read **[CONTRIBUTING.md](CONTRIBUTING.md)** to get set up, and **[HOW-IT-WORKS.md](HOW-IT-WORKS.md)** for the plain-English tour.
+
+---
+
 ## Stack
 
 - **Next.js 16** App Router (Turbopack), **React 19**, **TypeScript**
@@ -30,8 +57,8 @@ Built because two flat hunters in north London couldn't agree on a postcode, and
 - **Apify** for scrapers — `epctex/rightmove-scraper`, `azzouzana/zoopla-co-uk-scraper`, custom OpenRent actor
 - **Vercel** deploy + Vercel Cron for the daily scrape fan-out
 - **Apify webhooks** post back to `/api/apify/webhook` to dedup + upsert
-- **PostHog** for analytics + Session Replay (EU host)
-- **Sentry** for production error tracking
+- **PostHog** for analytics + Session Replay (EU host) *(planned, not active yet)*
+- **Sentry** for production error tracking *(planned, not wired yet)*
 
 ---
 
@@ -134,6 +161,8 @@ DEPLOY.md                 5-minute deploy guide for a fresh environment
 ---
 
 ## Contributing
+
+New here? Start with **[CONTRIBUTING.md](CONTRIBUTING.md)**: prerequisites, first-run, scripts, the migration and types workflow, and conventions in one place.
 
 PRs welcome on `production-rebuild`. Don't push to `main` until v2 ships.
 
