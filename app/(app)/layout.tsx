@@ -4,6 +4,11 @@ import { getCurrentUser } from "@/lib/supabase/server";
 import { Mascot } from "@/components/chrome/Mascot";
 import { DeskNav } from "@/components/chrome/DeskNav";
 
+// Every route under (app) is authed and per-session, so it can never be
+// statically prerendered. Force the whole segment dynamic, otherwise the
+// production build crashes trying to prerender these pages without a user.
+export const dynamic = "force-dynamic";
+
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect("/auth/login");
