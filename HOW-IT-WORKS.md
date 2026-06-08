@@ -1,6 +1,6 @@
-# How FlatWhiteHunt Works — the 101
+# How FlatWhiteHunt Works: the 101
 
-> A plain-English explainer of every piece of tech under FlatWhiteHunt v2. No jargon. No assumed knowledge. If something's still confusing, that's a documentation bug — open an issue.
+> A plain-English explainer of every piece of tech under FlatWhiteHunt v2. No jargon. No assumed knowledge. If something's still confusing, that's a documentation bug: open an issue.
 
 ---
 
@@ -43,7 +43,7 @@ Six things to learn. Most of them are just "a service we pay (or don't) to do on
 
 ---
 
-## 1. Vercel — the landlord
+## 1. Vercel: the landlord
 
 **Plain English:** Vercel is the company we pay (free tier so far, £0) to host the website. When someone visits `flatwhitehunt.com`, Vercel's computers serve them the app.
 
@@ -63,7 +63,7 @@ The framework we use (Next.js) is made by Vercel. It works perfectly with Vercel
 
 ---
 
-## 2. Supabase — the back office
+## 2. Supabase: the back office
 
 **Plain English:** Supabase is *three* things in one bundle: a database, a login system, and a real-time messenger. Think of it as the back office of a charity: one set of filing cabinets, one front desk that checks who you are, and one walkie-talkie network so staff can ping each other live.
 
@@ -81,34 +81,34 @@ In our database, we have 12 tables. Each table is one type of thing:
 |---|---|
 | `profiles` | One row per user (you, your partner, anyone who signs up) |
 | `couples` | One row per couple (e.g. "Hugo + Holly", with their invite code) |
-| `couple_members` | Two rows per couple — one for each partner — linking them |
+| `couple_members` | Two rows per couple, one for each partner, linking them |
 | `pins` | One row per pin you drop on the map (work, gym, mum's house) |
-| `criteria` | One row per couple — your bedrooms / max rent / etc. |
+| `criteria` | One row per couple: your bedrooms / max rent / etc. |
 | `listings` | One row per flat we know about (deduplicated across platforms) |
 | `listing_sources` | One row per "this flat appeared on Rightmove URL X" |
 | `listing_pin_times` | Cached travel time from a listing to one of your pins (for the commute filter, next phase) |
 | `swipes` | One row every time you swipe |
 | `matches` | One row when both of you swiped right on the same flat |
 | `match_notes` | One row per note you write inside a match room |
-| `scrape_runs` | One row per time the scraper ran — observability |
+| `scrape_runs` | One row per time the scraper ran: observability |
 
 Each row has columns. So `profiles` has columns for `id`, `email`, `display_name`. Each row in `swipes` has columns for `couple_id`, `user_id`, `listing_id`, `direction` (left, right, super), `created_at`.
 
 **The database is the source of truth.** If the website caught fire tomorrow but the database survived, we could rebuild everything in a weekend. If the database died but the website was fine, we'd have nothing.
 
-### 2b. Triggers — the rule of both right-swipes
+### 2b. Triggers: the rule of both right-swipes
 
 The smartest thing in our database isn't a table, it's a *trigger*. A trigger is a little robot that watches a table and runs whenever something happens.
 
 We have one: `try_create_match`. Every single time a new row gets inserted into the `swipes` table, the trigger fires and asks:
 
 1. Was this swipe a left-swipe? If yes, do nothing.
-2. Otherwise, look at the same listing — has the other partner also right-swiped on it?
+2. Otherwise, look at the same listing: has the other partner also right-swiped on it?
 3. If yes, insert a row into the `matches` table.
 
 This is why the match feature works even if one of you is offline. The match logic doesn't live in your phone. It lives in the database. The phone is just a window onto the database.
 
-### 2c. Auth — the bouncer
+### 2c. Auth: the bouncer
 
 **Plain English:** Supabase has a built-in login system. We don't write password code, we don't store passwords, we don't worry about hashing or "forgot my password" flows. Supabase handles all of it.
 
@@ -116,15 +116,15 @@ We picked **magic links** as our login method. (More on these in §3.)
 
 When you sign up, Supabase creates a row in its private `auth.users` table. There's a trigger that copies basic info (email, name) into our public `profiles` table so our app can use it.
 
-### 2d. Realtime — the walkie-talkie
+### 2d. Realtime: the walkie-talkie
 
 **Plain English:** When something changes in the database, Supabase can shout about it to anyone listening. Our app listens.
 
 This is what powers the live "partner joined" sticky-note toast and the "It's a match!" modal that pops up on both phones simultaneously.
 
-The technology underneath this is called **WebSockets** — a way for a server to push messages to a phone *without* the phone having to ask "anything new?" every second. Imagine the difference between you texting "anything new?" to a mate every minute, vs. them just calling you when there's news. WebSockets is the call.
+The technology underneath this is called **WebSockets**: a way for a server to push messages to a phone *without* the phone having to ask "anything new?" every second. Imagine the difference between you texting "anything new?" to a mate every minute, vs. them just calling you when there's news. WebSockets is the call.
 
-### 2e. Row Level Security — the privacy guard
+### 2e. Row Level Security: the privacy guard
 
 Supabase has a feature called **RLS** (Row Level Security). It's a way of writing rules like:
 
@@ -136,7 +136,7 @@ This is the cleanest, safest way to handle multi-tenant SaaS data, and it's why 
 
 ---
 
-## 3. Magic links — login without passwords
+## 3. Magic links: login without passwords
 
 **Plain English:** Instead of you remembering a password, we email you a one-time link. You click it. You're in.
 
@@ -185,7 +185,7 @@ The cookie in step 6 is `httpOnly` (JavaScript on the page can't read it, only t
 
 ---
 
-## 4. The pin map — Mapbox
+## 4. The pin map: Mapbox
 
 **Plain English:** Mapbox sells maps. We pay them (free tier so far) for a key, and they let us show maps on our site with our own design choices.
 
@@ -230,7 +230,7 @@ The page refreshes. New marker shows up on the map.
 
 That's it. No fancy AI. Just save the coordinates and re-render markers.
 
-### Isochrones — TravelTime API
+### Isochrones: TravelTime API
 
 We use a separate company called **TravelTime** for one specific thing: drawing the "everywhere reachable in 30 minutes by tube" blob around a pin.
 
@@ -240,7 +240,7 @@ When we ask TravelTime "everywhere within 30 min from here on transit," they ret
 
 ---
 
-## 5. Apify — the scrapers
+## 5. Apify: the scrapers
 
 **Plain English:** Apify is a marketplace of pre-built web scrapers. Someone wrote a script that visits Rightmove, pretends to be a browser, extracts every listing in a search, and gives us the data as JSON. We pay Apify a few pence per scrape to run their script on their servers.
 
@@ -249,8 +249,8 @@ When we ask TravelTime "everywhere within 30 min from here on transit," they ret
 - They keep the script up to date when Rightmove changes their HTML. If we wrote our own, we'd be the one fixing the script every six weeks.
 
 We use three actors (the Apify word for "one specific scraper script"):
-- `epctex/rightmove-scraper` — Rightmove
-- `azzouzana/zoopla-co-uk-scraper` — Zoopla
+- `epctex/rightmove-scraper`: Rightmove
+- `azzouzana/zoopla-co-uk-scraper`: Zoopla
 - A custom one for OpenRent (none of the public ones were good enough)
 
 ### The scrape flow
@@ -292,29 +292,29 @@ The dedup_key is the smart bit. The same flat shows up on Rightmove at £2,400 a
 
 ---
 
-## 6. The website itself — Next.js + React + Tailwind
+## 6. The website itself: Next.js + React + Tailwind
 
 These three things sit *inside* Vercel. Once Vercel hands the request to our app, these three are what render the actual web page.
 
-### Next.js — the framework
+### Next.js: the framework
 
 **Plain English:** Next.js is a recipe for building websites. It tells us where to put files, how to handle URLs, how to load data, how to handle forms. We follow the recipe and we get a fast, modern website without inventing anything.
 
 The recipe is opinionated. Files in `app/page.tsx` become the home page. `app/desk/page.tsx` becomes `/desk`. `app/desk/matches/[id]/page.tsx` becomes `/desk/matches/anything`.
 
 There are two flavours of pages in Next.js:
-- **Server Components** — code that runs on Vercel's servers, sees secrets, talks to Supabase, then sends a finished HTML page to your phone. Fast, secure.
-- **Client Components** — code that runs in your browser. Needed when you want interactivity: dragging a swipe card, clicking a map.
+- **Server Components**: code that runs on Vercel's servers, sees secrets, talks to Supabase, then sends a finished HTML page to your phone. Fast, secure.
+- **Client Components**: code that runs in your browser. Needed when you want interactivity: dragging a swipe card, clicking a map.
 
 Files marked `"use client"` at the top are Client Components. The rest are Server Components.
 
-### React — the UI building blocks
+### React: the UI building blocks
 
 **Plain English:** React is the system for building reusable UI pieces and keeping them in sync with data. Every visual thing you see (a button, a window, a swipe card) is a "component." Components can contain other components.
 
 Built-in to Next.js. Maintained by Meta (Facebook). Used by half the internet.
 
-### Tailwind — the design system
+### Tailwind: the design system
 
 **Plain English:** Tailwind is a utility-first way of writing CSS. Instead of giving each thing a custom name, we compose visuals from small predefined classes.
 
@@ -340,7 +340,7 @@ Why bother? You stop inventing names. Designers and devs talk in the same vocabu
 
 We've extended Tailwind with our brand colours (`warm-amber`, `deep-indigo`, `coral`, `sky`, `mint`, `cream`) so they show up like any other class. See `app/globals.css` for the palette definition.
 
-### TypeScript — the safety net
+### TypeScript: the safety net
 
 **Plain English:** TypeScript is JavaScript with type-checking added. We declare what shape data is supposed to have ("a Pin has a label that's a string, a lat that's a number, etc.") and the compiler complains if we ever pass the wrong shape.
 
@@ -348,7 +348,7 @@ This catches about 30% of bugs at write-time. It's the difference between "let's
 
 ---
 
-## 7. PostHog + Sentry — the observability layer
+## 7. PostHog + Sentry: the observability layer
 
 These are optional. They're for *us* to understand the app, not for users.
 
@@ -356,7 +356,7 @@ These are optional. They're for *us* to understand the app, not for users.
 
 - **Sentry** catches errors when they happen and emails us. So if something breaks for a user at 3am, we know about it before they email to complain.
 
-Both have generous free tiers. We've wired the env vars but not turned them on yet — that's a "before we share with strangers" task.
+Both have generous free tiers. We've wired the env vars but not turned them on yet: that's a "before we share with strangers" task.
 
 ---
 
@@ -397,13 +397,13 @@ Hugo (on phone)             Browser (Hugo)              Vercel (server)         
 ```
 
 Every box is a real piece in our codebase:
-- `Hugo's browser` — `components/deck/SwipeCard.tsx`
-- `POST /api/swipe` — actually a server action `recordSwipe()` in `lib/actions/listings.ts`
-- `Postgres trigger` — `try_create_match()` in `supabase/migrations/20260510000000_initial.sql`
-- `MatchListener` — `components/deck/MatchListener.tsx`
-- `Match modal` — `components/deck/MatchModal.tsx`
+- `Hugo's browser`: `components/deck/SwipeCard.tsx`
+- `POST /api/swipe`: actually a server action `recordSwipe()` in `lib/actions/listings.ts`
+- `Postgres trigger`: `try_create_match()` in `supabase/migrations/20260510000000_initial.sql`
+- `MatchListener`: `components/deck/MatchListener.tsx`
+- `Match modal`: `components/deck/MatchModal.tsx`
 
-When a friend asks "how did you build the live match thing?" — that diagram is the answer.
+When a friend asks "how did you build the live match thing?" that diagram is the answer.
 
 ---
 
@@ -411,9 +411,9 @@ When a friend asks "how did you build the live match thing?" — that diagram is
 
 Things to notice (these are the "details that matter" you'd otherwise miss):
 
-1. **The brand palette is consistent.** Warm amber, deep indigo, coral, sky, mint. Every button, every window, every sticker uses one of these. Compare with your old `index.html` — same colours, deliberately. Continuity.
+1. **The brand palette is consistent.** Warm amber, deep indigo, coral, sky, mint. Every button, every window, every sticker uses one of these. Compare with your old `index.html`: same colours, deliberately. Continuity.
 2. **Every "window" has the right OS-style chrome.** White inset bevel on top-left, dark on bottom-right. Three little buttons in the top-right that don't do anything because Win-3.1 buttons didn't either.
-3. **Microcopy.** "Sign up — free (it has to be, we're broke)" instead of "Get started." "Legally-required cookie banner" instead of "We value your privacy." This is the brand voice doing real work — every line of copy carries information AND personality.
+3. **Microcopy.** "Sign up, free (it has to be, we're broke)" instead of "Get started." "Legally-required cookie banner" instead of "We value your privacy." This is the brand voice doing real work, every line of copy carries information AND personality.
 4. **Pidgey, the mascot.** Shows up in 4 different moods: neutral, judging, tired, match. Look for them in the 404 page (tired), the error boundary (judging), the match modal (match), and the home hero (neutral). Same SVG, four `mood` props.
 5. **Sticky notes.** Rotated -2°, 3°, -3°, etc. Different colours. Always carrying real info, not decoration.
 6. **The Konami code.** `↑↑↓↓←→←→ba` on any page. Try it.
@@ -426,16 +426,16 @@ A reasonable question: did we use too much? Could we have built this with less?
 
 Honestly, *no*. Here's why each piece earns its keep:
 
-- **Vercel** — needed because we're shipping a React/Next.js app and Vercel is where Next.js lives. No alternative gets us deploys this fast.
-- **Supabase** — replaces ~6 things we'd otherwise build ourselves (database, auth, realtime, file storage, RLS, admin dashboard). Saves months.
-- **Postgres** — the database underneath Supabase. Industry standard. Boring in the best sense.
-- **Magic links** — simplest auth that doesn't compromise security. No password drama.
-- **Mapbox** — couldn't ship the pin-dropping experience without a real map provider. Free tier covers v1.
-- **TravelTime** — the only API that does *transit* isochrones for London accurately. The whole point of "filter by commute" needs this.
-- **Apify** — running our own scrapers would be a full-time job because the websites change. Pay 5p per scrape, sleep at night.
-- **Tailwind** — saves about 50% of CSS we'd otherwise hand-write.
-- **TypeScript** — catches bugs before they hit users.
-- **PostHog + Sentry** — the moment a real user complains "it's broken," we want to know what they actually did.
+- **Vercel**: needed because we're shipping a React/Next.js app and Vercel is where Next.js lives. No alternative gets us deploys this fast.
+- **Supabase**: replaces ~6 things we'd otherwise build ourselves (database, auth, realtime, file storage, RLS, admin dashboard). Saves months.
+- **Postgres**: the database underneath Supabase. Industry standard. Boring in the best sense.
+- **Magic links**: simplest auth that doesn't compromise security. No password drama.
+- **Mapbox**: couldn't ship the pin-dropping experience without a real map provider. Free tier covers v1.
+- **TravelTime**: the only API that does *transit* isochrones for London accurately. The whole point of "filter by commute" needs this.
+- **Apify**: running our own scrapers would be a full-time job because the websites change. Pay 5p per scrape, sleep at night.
+- **Tailwind**: saves about 50% of CSS we'd otherwise hand-write.
+- **TypeScript**: catches bugs before they hit users.
+- **PostHog + Sentry**: the moment a real user complains "it's broken," we want to know what they actually did.
 
 Every piece is doing real work. Nothing's there for fashion.
 
@@ -450,7 +450,7 @@ In rough priority order:
 3. **Plug env vars into Vercel.** Each service gives you keys; you paste them into Vercel's project settings.
 4. **First deploy.** Vercel auto-deploys from the merged PR. Visit the URL.
 5. **Buy a domain.** `flatwhitehunt.com` if available, else `.app` or `.co.uk`. About £10/yr. Vercel will hook it up in 2 minutes.
-6. **Test the demo flow** — see PR description, step by step.
+6. **Test the demo flow**: see PR description, step by step.
 7. **Share with one technical friend** for a sock-blowing session. Get their actual reaction. Note the questions they ask.
 8. **Iterate.**
 
@@ -460,13 +460,13 @@ In rough priority order:
 
 If they ask things, you can hand them this section:
 
-- **"How are you handling auth?"** — Magic links via Supabase. No passwords stored.
-- **"What's your database?"** — Postgres on Supabase. RLS for multi-tenant security.
-- **"How does the realtime match work?"** — Postgres trigger detects mutual right-swipes; Supabase Realtime broadcasts on a per-couple channel; both clients have a listener that pops the modal.
-- **"Where are you running scrapers?"** — Apify (paid actors). Vercel Cron triggers a fan-out daily. Apify webhook posts back when done; we normalise + dedup + upsert.
-- **"How are you doing isochrones?"** — TravelTime API for transit. Mapbox isochrones don't include public transport.
-- **"What's the cost at scale?"** — Free tier covers <100 couples. ~£25/mo around 1k couples (mostly Apify and Mapbox). ~£200/mo at 10k couples. Scrape scope is the main lever.
-- **"Why Next.js over X?"** — Server Components handle the auth-aware initial render in one round trip. Plus great Vercel integration.
+- **"How are you handling auth?"** Magic links via Supabase. No passwords stored.
+- **"What's your database?"** Postgres on Supabase. RLS for multi-tenant security.
+- **"How does the realtime match work?"** Postgres trigger detects mutual right-swipes; Supabase Realtime broadcasts on a per-couple channel; both clients have a listener that pops the modal.
+- **"Where are you running scrapers?"** Apify (paid actors). Vercel Cron triggers a fan-out daily. Apify webhook posts back when done; we normalise + dedup + upsert.
+- **"How are you doing isochrones?"** TravelTime API for transit. Mapbox isochrones don't include public transport.
+- **"What's the cost at scale?"** Free tier covers <100 couples. ~£25/mo around 1k couples (mostly Apify and Mapbox). ~£200/mo at 10k couples. Scrape scope is the main lever.
+- **"Why Next.js over X?"** Server Components handle the auth-aware initial render in one round trip. Plus great Vercel integration.
 
 ---
 

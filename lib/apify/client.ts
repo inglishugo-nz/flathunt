@@ -10,7 +10,7 @@ const BASE = "https://api.apify.com/v2";
 
 function token() {
   const t = process.env.APIFY_TOKEN;
-  if (!t) throw new Error("APIFY_TOKEN missing — see .env.example");
+  if (!t) throw new Error("APIFY_TOKEN missing: see .env.example");
   return t;
 }
 
@@ -52,7 +52,7 @@ export async function getDatasetItems<T = unknown>(datasetId: string, limit = 10
 
 /**
  * Convenience for the manual-import flow: fire a one-URL run and poll for results.
- * Most rental scrapers accept a `startUrls` shape — adjust if the chosen
+ * Most rental scrapers accept a `startUrls` shape: adjust if the chosen
  * actor uses different keys.
  */
 export async function singleShotByUrl(actorId: string, url: string, timeoutSec = 90) {

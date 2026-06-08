@@ -4,7 +4,7 @@
 
 Built because two flat hunters in north London couldn't agree on a postcode, and every existing rental search treats "couple" as 1 + 1 user, not one decision.
 
-**v1 (the museum piece):** [legacy/index.html](legacy/index.html) — single 1310-line static file, 55 hardcoded listings, retro Win-3.1 vibe.
+**v1 (the museum piece):** [legacy/index.html](legacy/index.html): single 1310-line static file, 55 hardcoded listings, retro Win-3.1 vibe.
 
 **v2 (this branch):** Next.js 16 + Supabase + Mapbox + Apify + TravelTime API + PostHog + Vercel.
 
@@ -13,10 +13,10 @@ Built because two flat hunters in north London couldn't agree on a postcode, and
 ## What it does
 
 1. **Sign up + invite your partner** with a magic link. No passwords. Share a 6-letter code; partner joins; you're paired.
-2. **Drop pins on a map** — work, gym, mate's flat, whatever. Set max travel time per pin (transit-aware, because driving isochrones are useless in London).
+2. **Drop pins on a map**: work, gym, mate's flat, whatever. Set max travel time per pin (transit-aware, because driving isochrones are useless in London).
 3. **Swipe through real listings** pulled live from Rightmove + Zoopla + OpenRent. Cross-platform deduplicated. Filtered by your pins' commute time.
-4. **Match in real time** — when both partners swipe right on the same flat, both phones light up with a Win-3.1 match modal in <500ms. Powered by a Postgres trigger and Supabase Realtime.
-5. **Match Room** for each match — shared notes, status (`new` → `viewed` → `shortlisted` → `booked` → `dead`), photo gallery, source links to all three platforms.
+4. **Match in real time**: when both partners swipe right on the same flat, both phones light up with a Win-3.1 match modal in <500ms. Powered by a Postgres trigger and Supabase Realtime.
+5. **Match Room** for each match: shared notes, status (`new` → `viewed` → `shortlisted` → `booked` → `dead`), photo gallery, source links to all three platforms.
 
 ---
 
@@ -51,10 +51,10 @@ New here? Read **[CONTRIBUTING.md](CONTRIBUTING.md)** to get set up, and **[HOW-
 
 - **Next.js 16** App Router (Turbopack), **React 19**, **TypeScript**
 - **Tailwind v4** with custom design tokens (warm amber on deep indigo, OS-as-metaphor chrome)
-- **Supabase** — Postgres + Auth (magic link) + Realtime + Storage
+- **Supabase**: Postgres + Auth (magic link) + Realtime + Storage
 - **Mapbox GL JS** for the pins map
 - **TravelTime API** for transit isochrones (PT-aware, the only mode that matters in London)
-- **Apify** for scrapers — `epctex/rightmove-scraper`, `azzouzana/zoopla-co-uk-scraper`, custom OpenRent actor
+- **Apify** for scrapers: `epctex/rightmove-scraper`, `azzouzana/zoopla-co-uk-scraper`, custom OpenRent actor
 - **Vercel** deploy + Vercel Cron for the daily scrape fan-out
 - **Apify webhooks** post back to `/api/apify/webhook` to dedup + upsert
 - **PostHog** for analytics + Session Replay (EU host) *(planned, not active yet)*
@@ -126,7 +126,7 @@ app/
   legacy/index.html/      v1 museum piece (preserved verbatim)
   about/  privacy/        marketing pages
 components/
-  chrome/                 OS-style primitives — Window, Button, Sticker, Mascot, KonamiCode
+  chrome/                 OS-style primitives: Window, Button, Sticker, Mascot, KonamiCode
   setup/                  pairing + pin-dropping
   deck/                   swipe deck + match modal + Realtime listener
   match/                  match room (notes, status, photos)
@@ -137,7 +137,7 @@ lib/
   traveltime/             isochrone + matrix client
   actions/                server actions: couples, pins, listings, matches
 supabase/
-  migrations/             one canonical SQL file — schema, RLS, match trigger
+  migrations/             one canonical SQL file: schema, RLS, match trigger
 legacy/                   v1 single-file index.html
 DEPLOY.md                 5-minute deploy guide for a fresh environment
 ```
@@ -146,17 +146,17 @@ DEPLOY.md                 5-minute deploy guide for a fresh environment
 
 ## Demo flow (what to show your friend)
 
-1. Visit `/` — landing page with mascot, ASCII title, OS chrome.
+1. Visit `/`: landing page with mascot, ASCII title, OS chrome.
 2. Click **Sign up**, enter email, click magic link.
-3. Land on `/desk` — empty state. **Create couple**.
+3. Land on `/desk`: empty state. **Create couple**.
 4. Copy the invite code (e.g. `OAT-7Q`).
 5. Open the same URL in a private window or another browser, sign up with a different email.
-6. Click magic link, paste invite code in **Join Couple** — *partner A's window updates live* with a sticky-note toast (Realtime hook).
+6. Click magic link, paste invite code in **Join Couple**: *partner A's window updates live* with a sticky-note toast (Realtime hook).
 7. **Drop pins** on the map. Set max-minutes per pin.
-8. **Manual import** a Rightmove URL — wait ~10s for Apify single-shot.
+8. **Manual import** a Rightmove URL: wait ~10s for Apify single-shot.
 9. Open `/desk/deck` on both windows side by side. Both swipe right on the same listing.
 10. **Match modal fires on both windows in <1s.** This is the socks-off moment.
-11. Open the match room, type notes — the partner's window shows them appear live.
+11. Open the match room, type notes: the partner's window shows them appear live.
 
 ---
 
@@ -166,7 +166,7 @@ New here? Start with **[CONTRIBUTING.md](CONTRIBUTING.md)**: prerequisites, firs
 
 PRs welcome on `production-rebuild`. Don't push to `main` until v2 ships.
 
-Code style: TypeScript strict, no `any`, Server Components by default, `"use client"` only when needed (gestures, Realtime, forms with state). Follow the Anti-Bland design system — every playful element does real work, every functional element has personality.
+Code style: TypeScript strict, no `any`, Server Components by default, `"use client"` only when needed (gestures, Realtime, forms with state). Follow the Anti-Bland design system: every playful element does real work, every functional element has personality.
 
 ---
 
