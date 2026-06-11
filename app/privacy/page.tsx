@@ -29,10 +29,12 @@ export default function PrivacyPage() {
             </p>
             <p className="font-display text-[20px] font-bold pt-2">Analytics</p>
             <p>
-              We don&rsquo;t run any analytics yet: nothing about how you use the app is tracked today. The
-              plan is PostHog (product analytics and Session Replay, on EU infrastructure) so we can see when
-              the swipe gesture feels broken. Before we switch it on, we&rsquo;ll update this page and give you
-              a way to opt out. Questions now?{" "}
+              We use PostHog (product analytics and Session Replay) so we can see when the swipe gesture
+              feels broken, but only when the person running this deployment has switched it on by setting
+              an analytics key. No key, no tracking: not even the analytics script loads. When it is on,
+              data goes to PostHog&rsquo;s EU infrastructure, form inputs are masked in replays, and we
+              honour your browser&rsquo;s Do Not Track setting: turn DNT on and we don&rsquo;t track you,
+              full stop. Questions?{" "}
               <a className="text-coral underline" href="mailto:hugo@flatwhitehunt.com">Email us</a>.
             </p>
             <p className="font-mono text-[12px] text-ink/60 pt-3">
