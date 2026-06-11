@@ -16,27 +16,30 @@ For the *what and why* of the stack, read [HOW-IT-WORKS.md](HOW-IT-WORKS.md). Fo
 git clone https://github.com/inglishugo-nz/flathunt
 cd flathunt
 git checkout production-rebuild     # active branch; main is the old v1
-cp .env.example .env.local          # then fill in the keys (see below)
 npm install
+npm run setup                       # creates .env.local, prints the keys you need
 npm run dev                         # http://localhost:3000
 ```
 
-The landing page renders with no keys. To sign in and use `/desk` you need the Supabase vars and a Mapbox token. To get listings into the deck you need an Apify token, or just use the **Manual Import** panel.
+The landing page renders with no keys. To sign in and use `/desk` you need the three Supabase vars plus the migration and demo seed applied (the README's "Get it running in 5 minutes" section has the exact commands). The seed puts 24 demo flats in the deck, so swiping works with no scrapers configured.
 
 ### Minimum env to do something useful
 
 | Want to... | Env you need |
 |---|---|
 | See the landing page | nothing |
-| Sign in, pair, drop pins, swipe | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_MAPBOX_TOKEN` |
+| Sign in, pair, swipe the demo seed | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` |
+| See the pin map | the above + `NEXT_PUBLIC_MAPBOX_TOKEN` |
 | Import a real listing | the above + `APIFY_TOKEN` + an actor id |
 
-Read `.env.example` top to bottom: it marks which services have working code and which are roadmap-only (Inngest, PostHog, Sentry do nothing yet).
+Read `.env.example` top to bottom: it's organised into REQUIRED, OPTIONAL (per feature), and LEAVE ALONE tiers, and marks which optional services have working code (PostHog and Sentry do nothing yet).
 
 ## Scripts
 
 | Command | What it does |
 |---|---|
+| `npm run setup` | First-run helper: Node check, `.env.local`, keys checklist, db commands |
+| `npm run seed` | Prints the exact migration + seed commands (CLI and dashboard paths) |
 | `npm run dev` | Dev server with Turbopack at :3000 |
 | `npm run build` | Production build |
 | `npm run start` | Serve the production build |
@@ -62,6 +65,8 @@ The schema is one canonical file: `supabase/migrations/20260510000000_initial.sq
 **Applying it** to a fresh Supabase project, either:
 - paste the whole file into the Supabase SQL Editor and run, or
 - `npx supabase link --project-ref <ref>` then `npx supabase db push`.
+
+**Then seed it.** `supabase/seed.sql` inserts 24 demo listings (idempotent, safe to re-run). Paste it into the SQL Editor, or `psql "$(supabase db url)" -f supabase/seed.sql`. Without it the deck is empty until you configure Apify.
 
 **Changing the schema:** while this is pre-launch and unshared, edit the single migration file in place and re-apply to a fresh DB. Once the schema is live on a shared or production database, stop editing it and add a *new* timestamped migration instead (additive, never rewrite history).
 
@@ -104,7 +109,7 @@ There's no automated test suite yet. Verification is:
 
 - **Magic link sends you to localhost in prod (or vice versa).** Set the Supabase **Site URL** to match the environment (Authentication > URL Configuration).
 - **Map is blank.** Missing or URL-restricted `NEXT_PUBLIC_MAPBOX_TOKEN`. Check the browser console.
-- **Empty deck.** You have no listings yet, or you've swiped them all. Use Manual Import, or wait for the cron scrape (needs `APIFY_TOKEN` + actor + webhook).
+- **Empty deck.** You haven't run `supabase/seed.sql`, or you've swiped everything. Run the seed (see Database workflow above), use Manual Import, or wait for the cron scrape (needs `APIFY_TOKEN` + actor + webhook).
 - **Match modal never fires.** Confirm the `swipes_match_trigger` exists and that `matches` is in the Realtime publication (both are in the migration; see DEPLOY.md section 9).
 - **Apify returns 0 items or an odd shape.** Actor input and output shapes vary by actor. `singleShotByUrl` in `lib/apify/client.ts` assumes a `startUrls` input; adjust per the actor you pick.
 
