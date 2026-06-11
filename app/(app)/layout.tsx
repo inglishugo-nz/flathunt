@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/supabase/server";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { Mascot } from "@/components/chrome/Mascot";
 import { DeskNav } from "@/components/chrome/DeskNav";
 
@@ -13,6 +13,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = await getCurrentUser();
   if (!user) redirect("/auth/login");
 
+  const supabase = await createClient();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("display_name, avatar_url")
+    .eq("id", user.id)
+    .maybeSingle();
+
   return (
     <div className="crt relative min-h-screen">
       <header className="border-b-4 border-warm-amber/30 bg-deep-indigo-2 px-4 py-2.5 md:px-8">
@@ -23,7 +30,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               flatwhitehunt.exe
             </span>
           </Link>
-          <DeskNav email={user.email ?? ""} />
+          <DeskNav
+            email={user.email ?? ""}
+            displayName={profile?.display_name ?? null}
+            avatarUrl={profile?.avatar_url ?? null}
+          />
         </div>
       </header>
       <main className="mx-auto max-w-6xl p-4 md:p-8">{children}</main>

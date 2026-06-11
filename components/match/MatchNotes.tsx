@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { formatDistance } from "date-fns";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/chrome/Button";
+import { Avatar } from "@/components/profile/Avatar";
 import { addMatchNote } from "@/lib/actions/matches";
 import { cn } from "@/lib/utils";
 
@@ -13,17 +14,24 @@ type Note = {
   body: string;
   created_at: string;
   user_id: string;
-  profile?: { display_name: string | null; email: string | null } | null;
+};
+
+type ProfileLite = {
+  display_name: string | null;
+  email: string | null;
+  avatar_url: string | null;
 };
 
 export function MatchNotes({
   matchId,
   userId,
   initialNotes,
+  profiles,
 }: {
   matchId: string;
   userId: string;
   initialNotes: Note[];
+  profiles: Record<string, ProfileLite>;
 }) {
   const [notes, setNotes] = useState<Note[]>(initialNotes);
   const [body, setBody] = useState("");
@@ -82,21 +90,28 @@ export function MatchNotes({
         )}
         {notes.map((n) => {
           const mine = n.user_id === userId;
+          const profile = profiles[n.user_id];
+          const name = mine
+            ? "you"
+            : (profile?.display_name ?? profile?.email ?? "partner");
           return (
             <div
               key={n.id}
               className={cn("flex flex-col gap-0.5 mb-2", mine ? "items-end" : "items-start")}
             >
-              <div
-                className={cn(
-                  "max-w-[85%] chrome-bevel px-2 py-1 font-mono text-[13px] whitespace-pre-wrap break-words",
-                  mine ? "bg-warm-amber text-ink" : "bg-window-grey text-ink",
-                )}
-              >
-                {n.body}
+              <div className={cn("flex max-w-[85%] items-end gap-1.5", mine && "flex-row-reverse")}>
+                <Avatar avatarUrl={profile?.avatar_url} size={22} title={name} />
+                <div
+                  className={cn(
+                    "chrome-bevel px-2 py-1 font-mono text-[13px] whitespace-pre-wrap break-words",
+                    mine ? "bg-warm-amber text-ink" : "bg-window-grey text-ink",
+                  )}
+                >
+                  {n.body}
+                </div>
               </div>
               <div className="font-mono text-[10px] text-ink/50">
-                {mine ? "you" : n.profile?.display_name ?? n.profile?.email ?? "partner"} · {timeAgo(n.created_at)}
+                {name} · {timeAgo(n.created_at)}
               </div>
             </div>
           );

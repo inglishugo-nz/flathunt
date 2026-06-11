@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Window } from "@/components/chrome/Window";
 import { Sticker } from "@/components/chrome/Sticker";
 import { Button } from "@/components/chrome/Button";
@@ -16,12 +17,37 @@ export default async function DeskHome() {
 
   if (!membership) {
     return (
-      <div className="grid gap-6 md:grid-cols-2">
-        <CreateCouplePanel />
-        <JoinCouplePanel />
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="font-display text-[24px] md:text-[30px] font-bold text-cream leading-tight">
+              First time? Run the installer.
+            </h1>
+            <p className="font-mono text-[12px] text-cream/60 mt-1">
+              90 seconds. budget, dealbreakers, pins, partner. done.
+            </p>
+          </div>
+          <Link href="/welcome">
+            <Button variant="amber" size="lg">▸ Run SETUP.EXE →</Button>
+          </Link>
+        </div>
+        <div className="grid gap-6 md:grid-cols-2">
+          <CreateCouplePanel />
+          <JoinCouplePanel />
+        </div>
       </div>
     );
   }
+
+  // New couples land in SETUP.EXE until they finish it. The migration
+  // backfills onboarded_at for pre-wizard couples, so only genuinely
+  // fresh couples get redirected.
+  const { data: onboardingRow } = await supabase
+    .from("criteria")
+    .select("onboarded_at")
+    .eq("couple_id", membership.couple_id)
+    .maybeSingle();
+  if (onboardingRow && !onboardingRow.onboarded_at) redirect("/welcome");
 
   const couple = membership.couple as {
     id: string;
@@ -52,6 +78,11 @@ export default async function DeskHome() {
     .eq("couple_id", couple.id)
     .neq("status", "dead");
 
+  const { count: commentCount } = await supabase
+    .from("listing_comments")
+    .select("id", { count: "exact", head: true })
+    .eq("couple_id", couple.id);
+
   return (
     <div className="space-y-6">
       <PartnerJoinedToast coupleId={couple.id} userId={user.id} />
@@ -76,7 +107,7 @@ export default async function DeskHome() {
         <CoupleInvitePanel inviteCode={couple.invite_code} />
       )}
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Window icon="📍" title="Setup_Pins.app" status="Drop your work, gym, and pubs">
           <div className="space-y-3">
             <div className="font-display text-[28px] font-bold text-ink leading-none">
@@ -117,6 +148,20 @@ export default async function DeskHome() {
             </Link>
           </div>
         </Window>
+
+        <Window icon="🗂" title="Shortlist.exe" variant="sky" status="The unsure pile">
+          <div className="space-y-3">
+            <div className="font-display text-[28px] font-bold text-ink leading-none">
+              {commentCount ?? 0}
+            </div>
+            <p className="font-sans text-[13px] text-ink leading-snug">
+              comments in play. Discuss any flat with your partner without revealing your swipes.
+            </p>
+            <Link href="/desk/shortlist">
+              <Button variant="default">Open shortlist →</Button>
+            </Link>
+          </div>
+        </Window>
       </div>
 
       {!isPaired && (
@@ -127,6 +172,15 @@ export default async function DeskHome() {
           </Sticker>
         </div>
       )}
+
+      <div className="pt-2">
+        <Link
+          href="/welcome"
+          className="font-mono text-[11px] text-cream/40 transition-colors hover:text-warm-amber"
+        >
+          → redo SETUP.EXE (budget, dealbreakers, pins)
+        </Link>
+      </div>
     </div>
   );
 }

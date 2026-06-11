@@ -20,11 +20,66 @@ Built because two flat hunters in north London couldn't agree on a postcode, and
 
 ---
 
+## Get it running in 5 minutes
+
+Clone to swiping with three keys and zero scrapers. The deck comes pre-loaded with 24 demo flats (fake flats, real streets, honest descriptions) so the app works before you configure anything else.
+
+**1. Create a free Supabase project** at [supabase.com/dashboard](https://supabase.com/dashboard). Wait for it to provision (~1 minute).
+
+**2. Copy 3 keys** from **Settings → API** into `.env.local`:
+
+```bash
+git clone https://github.com/inglishugo-nz/flathunt
+cd flathunt
+npm install
+npm run setup        # copies .env.example to .env.local, walks you through the rest
+```
+
+Fill in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`. That's the whole required set.
+
+**3. Run the migration + seed.** Two paths, same result:
+
+*Dashboard (no installs):* open **SQL Editor → New query** in Supabase, paste the entire contents of `supabase/migrations/20260510000000_initial.sql`, run. New query again, paste all of `supabase/seed.sql`, run.
+
+*CLI:*
+```bash
+supabase link --project-ref <your-project-ref>
+supabase db push
+psql "$(supabase db url)" -f supabase/seed.sql
+```
+
+Also enable **Email** under **Authentication → Providers** and set **Site URL** to `http://localhost:3000` (magic links need it).
+
+**4. Start it:**
+```bash
+npm run dev          # http://localhost:3000
+```
+
+**5. Sign in** with a magic link, create a couple, open the deck: 24 demo flats waiting to be judged. Both files are idempotent, so re-running them is safe.
+
+---
+
+## Wiring up the real thing
+
+Each feature is one env block in `.env.example`. All have free tiers.
+
+| Feature | Env var(s) | Where to get the key | Cost |
+|---|---|---|---|
+| Pin map | `NEXT_PUBLIC_MAPBOX_TOKEN` | [account.mapbox.com/access-tokens](https://account.mapbox.com/access-tokens/) | Free tier |
+| Live listings (Rightmove / Zoopla / OpenRent) | `APIFY_TOKEN` + `APIFY_*_ACTOR` | [console.apify.com](https://console.apify.com/account/integrations) | Free tier ($5 credit) |
+| Commute filter | `TRAVELTIME_APP_ID`, `TRAVELTIME_API_KEY` | [docs.traveltime.com](https://docs.traveltime.com/api/start/getting-keys) | Free tier (10k req/day) |
+| Analytics | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | [posthog.com](https://posthog.com) | Free tier |
+
+Caveats on the last two are in the Status section below. Full deploy guide (Vercel, cron, webhooks): [DEPLOY.md](DEPLOY.md).
+
+---
+
 ## Status: what's actually built
 
 Honest snapshot for anyone picking this up. Verified against the code on this branch (`production-rebuild`), not aspirational.
 
 **Live and working** (verified end to end):
+- Demo seed: `supabase/seed.sql` loads 24 fake-but-plausible London listings so the deck works on a fresh clone, no scrapers required
 - Magic-link auth (Supabase) plus protected `/desk` routes
 - Couple pairing: create, invite code, join, with a live "partner joined" toast
 - Pin-dropping on the Mapbox map (label, mode, max-minutes per pin)
@@ -103,16 +158,7 @@ The match logic lives in a **Postgres trigger** (`try_create_match` in `supabase
 
 ## Local dev
 
-```bash
-git clone https://github.com/inglishugo-nz/flathunt
-cd flathunt
-git checkout production-rebuild   # this branch
-cp .env.example .env.local        # fill in keys
-npm install
-npm run dev                       # http://localhost:3000
-```
-
-You will need a Supabase project, Mapbox token, and (optionally for live scrapers) an Apify token. Full step-by-step in [DEPLOY.md](DEPLOY.md).
+The 5-minute quickstart above is the canonical path. `npm run setup` checks your Node version, creates `.env.local`, and prints exactly which keys you need; `npm run seed` reprints the database instructions. For deploying to a fresh environment (Vercel, cron, Apify webhooks), see [DEPLOY.md](DEPLOY.md).
 
 ---
 
@@ -138,6 +184,9 @@ lib/
   actions/                server actions: couples, pins, listings, matches
 supabase/
   migrations/             one canonical SQL file: schema, RLS, match trigger
+  seed.sql                24 demo listings so a fresh clone has a working deck
+scripts/
+  setup.mjs               npm run setup: env file, keys checklist, db commands
 legacy/                   v1 single-file index.html
 DEPLOY.md                 5-minute deploy guide for a fresh environment
 ```
@@ -153,7 +202,7 @@ DEPLOY.md                 5-minute deploy guide for a fresh environment
 5. Open the same URL in a private window or another browser, sign up with a different email.
 6. Click magic link, paste invite code in **Join Couple**: *partner A's window updates live* with a sticky-note toast (Realtime hook).
 7. **Drop pins** on the map. Set max-minutes per pin.
-8. **Manual import** a Rightmove URL: wait ~10s for Apify single-shot.
+8. The deck already has the 24 seeded demo flats. (With an Apify token you can also **Manual import** a real Rightmove URL: ~10s for the single-shot run.)
 9. Open `/desk/deck` on both windows side by side. Both swipe right on the same listing.
 10. **Match modal fires on both windows in <1s.** This is the socks-off moment.
 11. Open the match room, type notes: the partner's window shows them appear live.

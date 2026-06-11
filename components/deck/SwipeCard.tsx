@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { motion, useMotionValue, useTransform, type PanInfo } from "framer-motion";
 import { ExternalLink } from "lucide-react";
-import { cn, formatPrice } from "@/lib/utils";
+import { cn, formatMinutes, formatPrice } from "@/lib/utils";
 
 export type DeckListing = {
   id: string;
@@ -19,16 +19,33 @@ export type DeckListing = {
   sources?: { source: string; source_url: string }[] | null;
 };
 
+/** A known travel time from this listing to one of the couple's pins. */
+export type CommuteChip = {
+  pinId: string;
+  label: string;
+  minutes: number;
+  maxMinutes: number;
+};
+
 type Props = {
   listing: DeckListing;
+  /** Sorted ascending by minutes. Undefined/empty = render nothing. */
+  commute?: CommuteChip[];
   positionFromTop: number;
   isTop: boolean;
   onSwipe: (dir: "left" | "right" | "super") => void;
 };
 
+function chipTone(c: CommuteChip): string {
+  const over = c.minutes - c.maxMinutes;
+  if (over <= 0) return "bg-mint/40";
+  if (over <= 5) return "bg-warm-amber/50";
+  return "bg-coral/40";
+}
+
 const SWIPE_THRESHOLD = 110;
 
-export function SwipeCard({ listing, positionFromTop, isTop, onSwipe }: Props) {
+export function SwipeCard({ listing, commute, positionFromTop, isTop, onSwipe }: Props) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const rotate = useTransform(x, [-200, 0, 200], [-12, 0, 12]);
@@ -84,7 +101,7 @@ export function SwipeCard({ listing, positionFromTop, isTop, onSwipe }: Props) {
     >
       <div className="flex items-center justify-between bg-gradient-to-r from-deep-indigo-2 to-[#4A3F7A] px-2 py-1 font-mono text-[12px] font-bold text-cream">
         <span className="truncate">📁 {(listing.address ?? listing.title ?? "Listing").slice(0, 48)}</span>
-        <span className="text-warm-amber">{listing.postcode ?? "—"}</span>
+        <span className="text-warm-amber">{listing.postcode ?? "···"}</span>
       </div>
 
       <div className="relative flex-1 bg-deep-indigo">
@@ -148,7 +165,23 @@ export function SwipeCard({ listing, positionFromTop, isTop, onSwipe }: Props) {
             {listing.property_type ? ` · ${listing.property_type}` : ""}
           </div>
         </div>
-        <div className="mt-1.5 font-sans text-[13px] truncate">{listing.address ?? listing.title ?? "—"}</div>
+        <div className="mt-1.5 font-sans text-[13px] truncate">{listing.address ?? listing.title ?? "···"}</div>
+        {commute && commute.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {commute.slice(0, 3).map((c) => (
+              <span
+                key={c.pinId}
+                title={`${c.minutes} min vs ${c.maxMinutes} min budget`}
+                className={cn(
+                  "chrome-bevel-inset inline-flex items-center gap-1 px-2 py-0.5 font-mono text-[11px] text-ink",
+                  chipTone(c),
+                )}
+              >
+                ⏱ {formatMinutes(c.minutes)} to {c.label}
+              </span>
+            ))}
+          </div>
+        )}
         {listing.sources && listing.sources.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {listing.sources.map((s) => (
