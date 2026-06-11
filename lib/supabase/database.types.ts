@@ -1,7 +1,7 @@
 /**
  * Hand-written until `supabase gen types typescript` runs against the project.
  * Mirrors the `20260510000000_initial.sql` schema 1:1. If you regenerate, this
- * file is overwritten — that's fine, it's the source-of-truth direction.
+ * file is overwritten, and that's fine: it's the source-of-truth direction.
  */
 
 export type Database = {
@@ -70,8 +70,12 @@ export type Database = {
           property_types: string[];
           extras: Record<string, unknown>;
           updated_at: string;
+          onboarded_at: string | null;
         };
-        Insert: Omit<Database["public"]["Tables"]["criteria"]["Row"], "updated_at"> & { updated_at?: string };
+        Insert: Omit<Database["public"]["Tables"]["criteria"]["Row"], "updated_at" | "onboarded_at"> & {
+          updated_at?: string;
+          onboarded_at?: string | null;
+        };
         Update: Partial<Database["public"]["Tables"]["criteria"]["Insert"]>;
       };
       listings: {
@@ -145,6 +149,14 @@ export type Database = {
           created_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["match_notes"]["Insert"]>;
+      };
+      listing_comments: {
+        Row: { id: string; couple_id: string; listing_id: string; user_id: string; body: string; created_at: string };
+        Insert: Omit<Database["public"]["Tables"]["listing_comments"]["Row"], "id" | "created_at"> & {
+          id?: string;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["listing_comments"]["Insert"]>;
       };
       scrape_runs: {
         Row: {
