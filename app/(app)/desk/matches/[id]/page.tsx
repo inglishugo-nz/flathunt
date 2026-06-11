@@ -5,6 +5,7 @@ import { Window } from "@/components/chrome/Window";
 import { Sticker } from "@/components/chrome/Sticker";
 import { Mascot } from "@/components/chrome/Mascot";
 import { MatchNotes } from "@/components/match/MatchNotes";
+import { ViewingPanel } from "@/components/match/ViewingPanel";
 import { MatchStatusButtons } from "@/components/match/MatchStatusButtons";
 import { createClient, getActiveCouple, getCurrentUser } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/utils";
@@ -43,19 +44,30 @@ export default async function MatchRoom({ params }: { params: Promise<{ id: stri
 
   const notesQuery = await supabase
     .from("match_notes")
-    .select("id, body, created_at, user_id, profile:profiles(display_name, email)")
+    .select("id, body, created_at, user_id")
     .eq("match_id", match.id)
     .order("created_at", { ascending: true });
-  const notes = (notesQuery.data ?? []).map((n: Record<string, unknown>) => ({
-    ...n,
-    profile: Array.isArray(n.profile) ? (n.profile[0] ?? null) : (n.profile ?? null),
-  })) as unknown as Array<{
+  const notes = (notesQuery.data ?? []) as Array<{
     id: string;
     body: string;
     created_at: string;
     user_id: string;
-    profile?: { display_name: string | null; email: string | null } | null;
   }>;
+
+  // Profile map for both partners, keyed by user_id, so note bubbles
+  // (including realtime inserts) always have a name and avatar.
+  const { data: memberRows } = await supabase
+    .from("couple_members")
+    .select("user_id, profile:profiles(display_name, email, avatar_url)")
+    .eq("couple_id", membership.couple_id);
+  const profiles: Record<
+    string,
+    { display_name: string | null; email: string | null; avatar_url: string | null }
+  > = {};
+  for (const m of memberRows ?? []) {
+    const p = Array.isArray(m.profile) ? (m.profile[0] ?? null) : (m.profile ?? null);
+    if (p) profiles[m.user_id] = p;
+  }
 
   return (
     <div className="space-y-4">
@@ -90,10 +102,10 @@ export default async function MatchRoom({ params }: { params: Promise<{ id: stri
                 {listing.bedrooms ?? "?"} bed
                 {listing.bathrooms ? ` · ${listing.bathrooms} bath` : ""}
                 {listing.property_type ? ` · ${listing.property_type}` : ""}
-                {" · "}{listing.postcode ?? "—"}
+                {" · "}{listing.postcode ?? "?"}
               </div>
             </div>
-            <div className="font-sans text-[14px]">{listing.address ?? listing.title ?? "—"}</div>
+            <div className="font-sans text-[14px]">{listing.address ?? listing.title ?? "address unknown"}</div>
             {listing.description && (
               <div className="border-l-4 border-warm-amber bg-cream/60 p-3 font-sans text-[13px] leading-relaxed text-ink/85 whitespace-pre-line">
                 {listing.description.slice(0, 600)}{listing.description.length > 600 ? "…" : ""}
@@ -121,9 +133,14 @@ export default async function MatchRoom({ params }: { params: Promise<{ id: stri
         </Window>
 
         <div className="flex flex-col gap-3">
-          <Window icon="📝" title="MatchNotes.txt" status="Realtime — your partner sees notes as you type">
-            <MatchNotes matchId={match.id} userId={user.id} initialNotes={notes} />
+          <Window icon="📝" title="MatchNotes.txt" status="Realtime: your partner sees notes as you type">
+            <MatchNotes matchId={match.id} userId={user.id} initialNotes={notes} profiles={profiles} />
           </Window>
+
+          <ViewingPanel
+            matchId={match.id}
+            address={listing.address ?? listing.postcode ?? listing.title ?? "the property"}
+          />
 
           <Sticker variant="coral" rotate={2}>
             <strong>Pro tip:</strong> log a viewing time and what you both want to ask the agent before you arrive.
