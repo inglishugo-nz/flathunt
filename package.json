@@ -4,6 +4,8 @@
   "private": true,
   "description": "Tinder for couples to find a London flat. Real scrapers, real matches, real desperation.",
   "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "seed": "node scripts/setup.mjs --seed",
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
